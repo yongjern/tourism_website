@@ -1,7 +1,9 @@
-﻿type Localized<T> = { en: T; ms: T };
+﻿import type { VisitorDestinationId } from "./visitorPlanning";
+
+type Localized<T> = { en: T; ms: T };
 
 export type Destination = {
-  id: string;
+  id: VisitorDestinationId;
   name: string;
   nameMs: string;
   region: string;
@@ -12,16 +14,12 @@ export type Destination = {
   uncroppedImage?: boolean;
   detailPhoto?: { src: string; alt: Localized<string> };
   coordinates: [number, number];
-  hours: string;
-  admission: string;
   activities: string[];
   activitiesMs?: string[];
   background?: { en: string; ms: string };
   visitorInfo?: {
-    en: string;
-    ms: string;
+    advice?: Localized<string>;
     address?: string;
-    admission?: Localized<string[]>;
     facilities?: Localized<string[]>;
     nearby?: Localized<string[]>;
     sources?: { en: string; ms: string; url: string }[];
@@ -34,8 +32,7 @@ export type Destination = {
   rating: number;
 };
 
-const makeDestination = (place: Omit<Destination, "hours" | "admission" | "stays" | "food" | "transport">): Destination => ({
-  hours: "Confirm before visit", admission: "Confirm before visit",
+const makeDestination = (place: Omit<Destination, "stays" | "food" | "transport">): Destination => ({
   stays: [{ name: "Local accommodation", distance: "Check location", price: "Confirm current rates" }],
   food: [{ label: "Local dining", range: "Prices vary" }], transport: ["Car", "E-hailing", "Guided tour"], ...place
 });
@@ -53,11 +50,10 @@ export const destinations: Destination[] = [
     activitiesMs: ["Seni bina Islam dan perincian hiasan dalaman", "Galeri tentang dunia Islam, alam Melayu dan tradisi diraja"],
     visitorInfo: {
       address: "Jalan Masjid Abdullah, Kampung Pancur, Pekan",
-      en: "Visitor listings report 9:00 a.m.–4:30 p.m., with a Friday midday break, and free admission. Confirm hours, admission and prayer space access before visiting. Dress modestly and follow the museum’s photography rules.",
-      ms: "Penyenaraian pelawat menyatakan waktu lawatan 9.00 pagi–4.30 petang, dengan rehat tengah hari pada Jumaat, serta kemasukan percuma. Sahkan waktu operasi, bayaran masuk dan akses ke ruang solat sebelum berkunjung. Berpakaian sopan dan patuhi peraturan fotografi muzium.",
+      advice: { en: "Dress modestly and follow the museum’s photography rules.", ms: "Berpakaian sopan dan patuhi peraturan fotografi muzium." },
       facilities: {
-        en: ["Exhibition galleries and a dedicated prayer space", "Confirm wheelchair access at the entrance, parking area and toilets with the museum before travelling"],
-        ms: ["Galeri pameran dan ruang khas untuk solat", "Sahkan akses kerusi roda di pintu masuk, kawasan parkir dan tandas dengan pihak muzium sebelum bertolak"],
+        en: ["Exhibition galleries and a dedicated prayer space"],
+        ms: ["Galeri pameran dan ruang khas untuk solat"],
       },
       nearby: {
         en: ["Sultan Abu Bakar Museum", "Tunku Azizah Royal Craft Village"],
@@ -83,8 +79,6 @@ export const destinations: Destination[] = [
     activitiesMs: ["Terokai Pusat Tenun Sutera Pahang dan Pusat Karyaneka", "Lawati Rumah Serambi Pahang dan rumah kelahiran Tun Abdul Razak apabila dibuka", "Lihat batik, ukiran kayu dan kraf Orang Asli jika dipamerkan"],
     visitorInfo: {
       address: "Kampung Pulau Keladi, Pekan",
-      en: "Visitor listings report 9:00 a.m.–4:30 p.m. with a Friday midday break. Confirm hours, admission and whether weaving demonstrations are scheduled before travelling.",
-      ms: "Penyenaraian pelawat menyatakan waktu lawatan 9.00 pagi–4.30 petang dengan rehat tengah hari pada Jumaat. Sahkan waktu operasi, bayaran masuk dan jadual demonstrasi tenunan sebelum bertolak.",
       facilities: {
         en: ["Weaving and training facilities", "Craft and heritage exhibition spaces", "Recreation and traditional games area"],
         ms: ["Kemudahan tenunan dan latihan", "Ruang pameran kraf dan warisan", "Kawasan rekreasi dan permainan tradisional"],
@@ -93,10 +87,6 @@ export const destinations: Destination[] = [
         en: ["Sultan Abdullah Mosque Museum", "Sultan Abu Bakar Museum"],
         ms: ["Muzium Masjid Sultan Abdullah", "Muzium Sultan Abu Bakar"],
       },
-      sources: [
-        { en: "Tourism Malaysia gallery entry", ms: "Entri galeri Tourism Malaysia", url: "https://tmgallery.tourism.gov.my/tmgallery/pages/view.php?ref=89892" },
-        { en: "Pahang State Secretary’s Office opening announcement", ms: "Pengumuman pembukaan oleh Pejabat Setiausaha Kerajaan Pahang", url: "https://www.facebook.com/PejabatSUKPahang/posts/perkampungan-kraf-diraja-tunku-azizah-mula-dibuka-kepada-orang-ramaisumber-muziu/611966621587625/" },
-      ],
     },
     concern: "Commercialisation should not replace traditional techniques or reduce artisans to demonstrations alone.", rating: 5,
   }),
@@ -112,8 +102,7 @@ export const destinations: Destination[] = [
     activities: ["Compare traditional Malay boats and sampans", "Learn how waterways shaped everyday life in Pahang"],
     activitiesMs: ["Bandingkan perahu tradisional Melayu dan sampan", "Ketahui peranan sungai dalam kehidupan harian masyarakat Pahang"],
     visitorInfo: {
-      en: "Check with the Pahang State Museum for current opening hours, admission and photography rules before visiting.",
-      ms: "Semak waktu operasi, bayaran masuk dan peraturan fotografi dengan Muzium Negeri Pahang sebelum berkunjung.",
+      advice: { en: "Check photography rules with Muzium Pahang.", ms: "Semak peraturan fotografi dengan Muzium Pahang." },
     },
     concern: "Clear exhibit labels can help visitors distinguish surviving vessels from replicas.",
     concernMs: "Label pameran yang jelas membantu pelawat membezakan perahu asal daripada replika.", rating: 4,
@@ -130,8 +119,7 @@ export const destinations: Destination[] = [
     activities: ["View the mosque architecture from permitted areas", "Learn about the Pahang Sultanate and its burial traditions"],
     activitiesMs: ["Perhatikan seni bina masjid dari kawasan yang dibenarkan", "Kenali Kesultanan Pahang dan tradisi pemakaman diraja"],
     visitorInfo: {
-      en: "Confirm visiting arrangements and any fees in advance. Dress modestly, respect prayer times and photograph only where permitted. Some areas may be closed to visitors.",
-      ms: "Sahkan aturan lawatan dan sebarang bayaran terlebih dahulu. Berpakaian sopan, hormati waktu solat dan ambil gambar hanya di kawasan yang dibenarkan. Sesetengah kawasan mungkin ditutup kepada pelawat.",
+      advice: { en: "Dress modestly, respect prayer times and photograph only where permitted.", ms: "Berpakaian sopan, hormati waktu solat dan ambil gambar hanya di kawasan yang dibenarkan." },
     },
     concern: "Public access should respect the privacy of royal burial grounds and the needs of worshippers.",
     concernMs: "Akses awam perlu menghormati privasi kawasan makam diraja dan keperluan jemaah.", rating: 4,
@@ -149,8 +137,7 @@ export const destinations: Destination[] = [
     activities: ["Observe the traditional timber architecture", "Explore the mosque’s setting beside the Jelai River"],
     activitiesMs: ["Perhatikan seni bina kayu tradisional", "Kenali persekitaran masjid di tebing Sungai Jelai"],
     visitorInfo: {
-      en: "Check visiting arrangements and any fees in advance. Dress modestly, avoid interrupting prayers and ask before taking photographs.",
-      ms: "Sahkan aturan lawatan dan sebarang bayaran terlebih dahulu. Berpakaian sopan, elakkan mengganggu solat dan minta izin sebelum mengambil gambar.",
+      advice: { en: "Dress modestly, avoid interrupting prayers and ask before taking photographs.", ms: "Berpakaian sopan, elakkan mengganggu solat dan minta izin sebelum mengambil gambar." },
     },
     concern: "Moisture and fire are risks to the historic timber structure.",
     concernMs: "Kelembapan dan kebakaran menjadi risiko kepada struktur kayu bersejarah ini.", rating: 5,
@@ -168,8 +155,7 @@ export const destinations: Destination[] = [
     activities: ["View the historic exterior from public areas", "Learn about the history of education in Kuala Lipis"],
     activitiesMs: ["Lihat bahagian luar bangunan bersejarah dari kawasan awam", "Ketahui sejarah pendidikan di Kuala Lipis"],
     visitorInfo: {
-      en: "This is an operating school, not a walk-in attraction. Ask the school for permission before entering the grounds or taking photographs on campus. For local heritage enquiries, contact the Kuala Lipis District Office.",
-      ms: "Sekolah ini masih beroperasi dan tidak dibuka untuk lawatan tanpa kebenaran. Minta izin pihak sekolah sebelum memasuki kawasan sekolah atau mengambil gambar di dalamnya. Untuk pertanyaan tentang warisan tempatan, hubungi Pejabat Daerah Kuala Lipis.",
+      advice: { en: "Respect student privacy when taking exterior photos.", ms: "Hormati privasi murid ketika mengambil gambar dari luar." },
     },
     concern: "Visits should not disrupt classes or compromise student privacy.",
     concernMs: "Lawatan tidak sepatutnya mengganggu pembelajaran atau menjejaskan privasi pelajar.", rating: 4,
@@ -187,8 +173,7 @@ export const destinations: Destination[] = [
     activities: ["View the heritage buildings from public areas", "Look out over Kuala Lipis from accessible viewpoints"],
     activitiesMs: ["Lihat bangunan warisan dari kawasan awam", "Nikmati pemandangan Kuala Lipis dari tempat tinjau yang boleh diakses"],
     visitorInfo: {
-      en: "Check current access, hours and any fees with the Lipis District Council. Take photos only from permitted areas, and do not enter closed grounds or buildings without permission.",
-      ms: "Sahkan akses, waktu lawatan dan sebarang bayaran dengan Majlis Daerah Lipis. Ambil gambar hanya dari kawasan yang dibenarkan dan jangan masuk ke kawasan atau bangunan yang ditutup tanpa kebenaran.",
+      advice: { en: "Take photos only from permitted areas.", ms: "Ambil gambar hanya dari kawasan yang dibenarkan." },
     },
     concern: "Public paths and viewpoints should be clearly marked so visitors can appreciate the precinct without entering restricted areas.",
     concernMs: "Laluan awam dan tempat tinjau perlu ditanda dengan jelas agar pelawat tidak memasuki kawasan terhad.", rating: 4,
@@ -202,12 +187,6 @@ export const destinations: Destination[] = [
     activitiesMs: ["Terokai diorama perlombongan bawah tanah dan pameran geologi", "Lihat peralatan penggerudian, pengangkutan lombong dan kelengkapan keselamatan", "Kenali kehidupan pekerja lombong bijih timah"],
     visitorInfo: {
       address: "Jalan Muzium, Sungai Lembing",
-      en: "The Department of Museums Malaysia’s detailed visitor guide lists daily hours of 9:00 a.m.–5:00 p.m., except the first two days of Aidilfitri and the first day of Aidiladha. The department’s museum overview lists different hours and free admission. Confirm both before travelling.",
-      ms: "Panduan terperinci Jabatan Muzium Malaysia menyenaraikan waktu lawatan setiap hari dari 9.00 pagi hingga 5.00 petang, kecuali dua hari pertama Aidilfitri dan hari pertama Aidiladha. Ringkasan muzium oleh jabatan yang sama menyenaraikan waktu berbeza dan kemasukan percuma. Sahkan waktu operasi dan bayaran sebelum bertolak.",
-      admission: {
-        en: ["Malaysian adult: RM2; Malaysian child aged 12 or younger: free", "Senior citizen or person with a disability (OKU): RM1", "Non-Malaysian adult: RM5; ages 6–12: RM2; under 6: free"],
-        ms: ["Dewasa warganegara: RM2; kanak-kanak warganegara berumur 12 tahun ke bawah: percuma", "Warga emas atau orang kurang upaya (OKU): RM1", "Dewasa bukan warganegara: RM5; umur 6–12 tahun: RM2; bawah 6 tahun: percuma"],
-      },
       facilities: {
         en: ["Public toilets, surau and parking", "Souvenir shop and cafeteria", "Ask the museum about guided visits and access to research facilities"],
         ms: ["Tandas awam, surau dan tempat letak kereta", "Kedai cenderamata dan kafeteria", "Tanya pihak muzium tentang lawatan berpandu dan akses ke kemudahan penyelidikan"],
@@ -216,14 +195,10 @@ export const destinations: Destination[] = [
         en: ["Sungai Lembing town and the underground mine", "Rainbow Waterfall, Panorama Hill and the Hanging Bridge", "Crystal House and Sungai Lembing 3D Gallery"],
         ms: ["Pekan Sungai Lembing dan lombong bawah tanah", "Air Terjun Pelangi, Bukit Panorama dan Jambatan Gantung", "Rumah Kristal dan Galeri 3D Sungai Lembing"],
       },
-      sources: [
-        { en: "Department of Museums Malaysia: detailed visitor guide", ms: "Jabatan Muzium Malaysia: panduan pelawat terperinci", url: "https://www.jmm.gov.my/ms/content/muzium-sungai-lembing-0" },
-        { en: "Department of Museums Malaysia: museum overview", ms: "Jabatan Muzium Malaysia: ringkasan muzium", url: "https://www.jmm.gov.my/ms/muzium-sungai-lembing-0" },
-      ],
     },
     concern: "Displays should include workers' experiences and environmental impacts, not only corporate or technological history.", rating: 4.5,
   }),
-  makeDestination({ id: "sungai-lembing-mine", name: "Sungai Lembing Underground Mine", nameMs: "Lombong Bawah Tanah Sungai Lembing", region: "Kuantan", category: "Historic Town", intro: "An important industrial-heritage attraction offering direct engagement with Pahang's mining landscape in a distinctive tunnel environment.", introMs: "Tarikan warisan industri penting yang membawa pengunjung terus ke landskap perlombongan Pahang dalam persekitaran terowong.", image: "/media/sungai-lembing-mines.jpg", coordinates: [3.9178, 103.0345], activities: ["Underground mine tour", "Industrial heritage", "Mining landscape"], concern: "Structural stability, flooding, ventilation and emergency procedures require strict monitoring.", rating: 5 }),
+  makeDestination({ id: "sungai-lembing-mine", name: "Sungai Lembing Underground Mine", nameMs: "Lombong Bawah Tanah Sungai Lembing", region: "Kuantan", category: "Historic Town", intro: "Historic tin-mining tunnels in Sungai Lembing. Public access has not been confirmed.", introMs: "Terowong perlombongan bijih timah bersejarah di Sungai Lembing. Akses awam belum disahkan.", image: "/media/sungai-lembing-mines.jpg", coordinates: [3.9178, 103.0345], activities: ["Underground mine tour only if public access is confirmed", "Industrial heritage", "Mining landscape"], activitiesMs: ["Lawatan lombong hanya jika akses awam disahkan", "Warisan industri", "Landskap perlombongan"], concern: "Structural stability, flooding, ventilation and emergency procedures require strict monitoring.", rating: 5 }),
   makeDestination({ id: "mat-kilau-tomb", name: "Mat Kilau Tomb, Pulau Tawar", nameMs: "Makam Mat Kilau, Pulau Tawar", region: "Jerantut", category: "Royal Heritage", intro: "Associated with Malay warrior Mat Kilau and resistance to British intervention, with strong historical, patriotic and educational value.", introMs: "Dikaitkan dengan pahlawan Melayu Mat Kilau dan penentangan terhadap campur tangan British.", image: royalImage, coordinates: [3.9348, 102.3738], activities: ["Mat Kilau history", "Patriotic heritage", "Reflective visit"], concern: "Interpretation should distinguish documented history from oral tradition and popular legend.", rating: 4.5 }),
   makeDestination({ id: "kota-gelanggi", name: "Kota Gelanggi Cave Complex", nameMs: "Kompleks Gua Kota Gelanggi", region: "Jerantut", category: "Nature & Heritage", intro: "Combines limestone geology, archaeology, biodiversity and folklore as a compelling geotourism and archaeological destination.", introMs: "Menggabungkan geologi batu kapur, arkeologi, biodiversiti dan cerita rakyat sebagai destinasi geowarisan.", image: "/media/gua_kota_gelanggi.jpg", coordinates: [3.9790, 102.4680], activities: ["Cave exploration", "Archaeology", "Geology and folklore"], concern: "Uncontrolled access can damage cave formations, archaeological deposits and wildlife habitats.", rating: 5 }),
   makeDestination({ id: "bentong-gallery", name: "Bentong Gallery & Old Town", nameMs: "Galeri Bentong & Pekan Lama", region: "Bentong", category: "Historic Town", intro: "Introduces Bentong's development, communities and commercial history amid shophouses, markets and food traditions.", introMs: "Memperkenalkan pembangunan, komuniti dan sejarah perdagangan Bentong dalam landskap rumah kedai, pasar dan tradisi makanan.", image: "/media/bentong_gallery.jpg", coordinates: [3.5223, 101.9087], activities: ["Gallery visit", "Old town walk", "Market and food heritage"], concern: "Heritage façades may be lost through redevelopment, inappropriate signage and unsympathetic renovation.", rating: 4 })
