@@ -34,3 +34,9 @@ Import this folder into Vercel. Environment variables are optional unless broade
 ## Data notes
 
 Destination information is curated in `src/data/destinations.ts`. Prices and opening hours are indicative and should be confirmed with each operator before travel. Map links use OpenStreetMap. Landmark photos are stored in `public/media` as WebP and JPEG files. Use a case-sensitive `/media/` path in the destination's `image` field to update both its card and detail view. The footer links to `/origin-data` for available photo sources and credits. The Bukit Residen detail view also shows the former Pahang Club building. Destinations without a local photo still use remote editorial backgrounds.
+
+The bilingual visitor facts in `src/data/visitorPlanning.ts` supply each place’s opening hours, fees, accessibility notes and official sources or contact links. Update the displayed review date after reviewing all the sources; it does not imply that operators confirmed every detail. Keep unknown details marked as unconfirmed and link both sources when official listings disagree.
+
+Dining and accommodation suggestions for selected destinations are stored separately in `src/data/nearbyRecommendations.ts`. Dietary categories reflect the supplied recommendations, not verified halal certification. Accommodation links point to third-party listings, not confirmed availability or rates.
+
+The **Plan your visit** section uses `src/data/itineraries.ts` for three half-day routes. Stop and leg times are planning estimates, not transport schedules; totals include breaks but exclude travel into town and the return journey. Check the linked operator timetables and venue access when updating a route.

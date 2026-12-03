@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { destinations } from "@/data/destinations";
+import { destinations, type Destination } from "@/data/destinations";
 
 export const metadata: Metadata = {
   title: "Origin Data | Warisan Pahang",
@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 };
 
 const commonsCredit = "Slleong · Wikimedia Commons";
-const photos = [
+const photos: { id: Destination["id"]; label: string; url: string; title?: string; credit?: string; cc0?: boolean }[] = [
   { id: "sultan-abdullah-mosque-museum", label: "Pekan 13", url: "https://commons.wikimedia.org/wiki/File:Pekan_13.jpg", credit: commonsCredit, cc0: true },
   { id: "sungai-lembing-museum", label: "Sungai Lembing 1", url: "https://commons.wikimedia.org/wiki/File:Sungai_Lembing_1.jpg", credit: commonsCredit, cc0: true },
   { id: "old-state-mosque", label: "Kuala Lipis 29", url: "https://commons.wikimedia.org/wiki/File:Kuala_Lipis_29.jpg", credit: commonsCredit, cc0: true },

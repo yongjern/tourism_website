@@ -1,5 +1,34 @@
 @import "tailwindcss";
 
+.half-day { margin-top: 3rem; }
+.half-day > h3 { font: 600 clamp(30px, 4vw, 48px)/1.1 var(--font-display); }
+.half-day > p { max-width: 62ch; margin: 0.75rem 0 1.5rem; }
+.half-day-route { border-top: 1px solid #d2d1c8; }
+.half-day-route:last-child { border-bottom: 1px solid #d2d1c8; }
+.half-day-route summary { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.35rem 1rem; cursor: pointer; padding: 1rem 0; }
+.half-day-route summary::-webkit-details-marker { display: none; }
+.half-day-route summary > span:first-child { font: 600 clamp(23px, 3vw, 32px)/1.15 var(--font-display); }
+.half-day-route summary small { grid-row: 2; font-size: 0.875rem; }
+.route-chevron { grid-column: 2; grid-row: 1 / 3; align-self: center; width: 0.65rem; height: 0.65rem; margin-inline-end: 0.25rem; border: solid var(--rust); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.half-day-route[open] .route-chevron { transform: rotate(225deg); }
+.half-day-route ol { margin: 0 0 1.25rem 1.5rem; padding-left: 1.25rem; list-style: decimal; }
+.half-day-route ol li + li { margin-top: 1rem; }
+.half-day-route ol h4 { font: 600 21px/1.25 var(--font-display); }
+.half-day-route h4 button, .planning-links a { text-align: start; color: var(--rust); text-decoration: underline; text-underline-offset: 0.18em; }
+.half-day-route h4 button, .planning-links a { min-height: 44px; }
+.half-day-route h4 button:hover, .planning-links a:hover { color: var(--ink); }
+.route-leg { color: var(--rust); font-size: 0.875rem; }
+.half-day-route > p { max-width: 75ch; margin-top: 0.75rem; }
+.half-day-route > .planning-links { margin-bottom: 1rem; }
+.planning-links a { display: inline-flex; align-items: center; }
+.visitor-planning { background: var(--cream); padding: clamp(1rem, 4vw, 1.5rem); margin: 1.5rem 0; }
+.visitor-planning h3#visitor-title { margin: 0 0 0.25rem; }
+.visitor-checked { font-size: 0.875rem; }
+.visitor-planning dl, .visitor-planning h4, .visitor-planning > p + p { margin-top: 1rem; }
+.visitor-planning dl > div { border-top: 1px solid #d2d1c8; padding: 0.75rem 0; }
+.visitor-planning dt, .visitor-planning h4 { font-weight: 700; }
+.visitor-planning ul.planning-links { padding-left: 0; line-height: 1.45; }
+
 .detail-body a.detail-source {
   display: inline-flex;
   align-items: center;
