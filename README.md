@@ -25,7 +25,9 @@ The API key is used only by the server route. Chat history remains in the curren
 
 For local development, copy `.env.example` to `.env.local`, replace the API URL and API key placeholders, and restart the development server. Keep `.env.local` private; it is excluded by `.gitignore`.
 
-For Vercel, open the project dashboard, then go to **Settings → Environment Variables**. Configure `AI_CHAT_API_URL` and `AI_CHAT_API_KEY`, set `AI_CHAT_MODEL` to `gpt-6.2-sol` in the required environments, and redeploy the project. Use the complete chat-completions endpoint rather than only the provider's base URL.
+For Vercel, open the project dashboard, then go to **Settings → Environment Variables**. Configure `AI_CHAT_API_URL` and `AI_CHAT_API_KEY`, set `AI_CHAT_MODEL` to the exact model ID your provider accepts (`gpt-6.2-sol` if supported), and redeploy the project. Use the complete chat-completions endpoint rather than only the provider's base URL.
+
+If Vercel logs `AI provider returned 400`, the upstream provider rejected the request, and the chat route returns `502` to the visitor. Check that the endpoint and model ID match your provider's documentation. For `unsupported_parameter` or `unsupported_value`, check whether the selected model accepts `temperature` and `max_tokens`. The route logs only the upstream status and a recognized error category from the response, not its raw body. For `unclassified`, check the provider's request logs for details.
 
 ## Deploy
 
