@@ -1,0 +1,177 @@
+.page {
+  background: var(--cream);
+  min-height: 100svh;
+}
+
+.wrap {
+  width: min(1200px, 100% - 2 * clamp(16px, 5.5vw, 80px));
+  margin-inline: auto;
+}
+
+.header {
+  border-bottom: 1px solid #17382d26;
+}
+
+.header .wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 72px;
+}
+
+.header a {
+  min-height: 44px;
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.back:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.skip {
+  position: absolute;
+  z-index: 2;
+  inset-inline-start: 0;
+  display: grid;
+  align-items: center;
+  padding-inline: 16px;
+  background: var(--ink);
+  color: white;
+}
+
+.skip:not(:focus) {
+  clip-path: inset(50%);
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  align-items: start;
+  gap: clamp(24px, 5vw, 80px);
+  padding-block: clamp(32px, 7vh, 80px);
+}
+
+.intro h1 {
+  margin: 0;
+  font: 600 clamp(48px, 6.4vw, 96px)/.95 var(--font-display);
+  letter-spacing: -.04em;
+  text-wrap: balance;
+}
+
+.intro p:last-child {
+  max-width: 34ch;
+  margin: 20px 0 0;
+  font-size: 17px;
+  line-height: 1.55;
+}
+
+.chat {
+  min-width: 0;
+}
+
+.chat :global(.chat-panel) {
+  position: static;
+  width: 100%;
+  height: clamp(480px, 70svh, 700px);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  border: 1px solid #17382d26;
+  border-radius: 18px;
+  box-shadow: 0 12px 36px #17382d16;
+  animation: none;
+}
+
+.chat :global(.chat-header-actions button),
+.chat :global(.chat-prompts button) {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+.chat :global(.chat-header-actions button:disabled) {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+.chat :global(.chat-bubble) {
+  font-size: 15px;
+}
+
+.chat :global(.chat-composer label) {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.chat :global(.chat-composer textarea) {
+  min-width: 0;
+  font-size: 16px;
+}
+
+.chat :global(.chat-composer form button) {
+  display: flex;
+  gap: 6px;
+  width: auto;
+  padding-inline: 10px;
+  align-items: center;
+  font-size: 13px;
+}
+
+.chat :global(.chat-composer > p) {
+  color: var(--ink);
+  font-size: 13px;
+}
+
+.page :focus-visible,
+.chat :global(.chat-panel) :is(button, textarea, a):focus-visible {
+  outline: 2px solid var(--rust);
+  outline-offset: 2px;
+}
+
+.chat :global(.chat-header) button:focus-visible {
+  outline-color: white;
+}
+
+@media (max-width: 760px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .intro h1 br {
+    display: none;
+  }
+
+  .intro h1 {
+    max-width: 16ch;
+  }
+
+  .chat :global(.chat-panel) {
+    height: clamp(440px, 64svh, 580px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .layout[data-enter] {
+    animation: enter .3s ease-out;
+  }
+
+  @keyframes enter {
+    from { opacity: .7; transform: translateY(6px); }
+    to { opacity: 1; transform: none; }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chat :global(.chat-dots i) {
+    animation: none;
+  }
+}

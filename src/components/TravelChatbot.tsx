@@ -2,6 +2,7 @@
 
 import { FormEvent, KeyboardEvent, useEffect, useRef, useState } from "react";
 import { Bot, ExternalLink, Languages, MessageCircle, RotateCcw, Send, X } from "lucide-react";
+import { usePathname } from "next/navigation";
 import ReactMarkdown from "react-markdown";
 import type { ChatLanguage, ChatMessage } from "@/lib/chatbot";
 
@@ -14,6 +15,7 @@ const ui = {
     status: "AI guide · session only",
     welcome: "Tell me what you enjoy or how many days you have. I can suggest heritage places and shape a practical route.",
     placeholder: "Ask about Pahang…",
+    question: "Your question",
     send: "Send message",
     close: "Close travel guide",
     reset: "Reset conversation",
@@ -31,6 +33,7 @@ const ui = {
     status: "Panduan AI · sesi ini sahaja",
     welcome: "Beritahu minat anda atau tempoh lawatan. Saya boleh mencadangkan tempat warisan dan merancang laluan yang praktikal.",
     placeholder: "Tanya tentang Pahang…",
+    question: "Soalan anda",
     send: "Hantar mesej",
     close: "Tutup panduan perjalanan",
     reset: "Tetapkan semula perbualan",
@@ -48,6 +51,7 @@ const ui = {
     status: "AI 指南 · 仅限本次会话",
     welcome: "请告诉我您的兴趣或旅行天数。我可以推荐文化遗产景点，并规划实用路线。",
     placeholder: "询问彭亨旅游信息…",
+    question: "您的问题",
     send: "发送消息",
     close: "关闭旅行指南",
     reset: "重置对话",
@@ -63,7 +67,12 @@ const ui = {
 
 const languageOrder: ChatLanguage[] = ["en", "ms", "zh"];
 
-export default function TravelChatbot() {
+export default function FloatingTravelChatbot() {
+  const pathname = usePathname();
+  return pathname === "/ask-ai" ? null : <TravelChatbot />;
+}
+
+export function TravelChatbot({ inline = false }: { inline?: boolean }) {
   const [open, setOpen] = useState(false);
   const [language, setLanguage] = useState<ChatLanguage>("en");
   const [messages, setMessages] = useState<DisplayMessage[]>([]);
@@ -82,12 +91,13 @@ export default function TravelChatbot() {
   }, [messages, loading]);
 
   useEffect(() => {
+    if (inline) return;
     const closeOnEscape = (event: globalThis.KeyboardEvent) => {
       if (event.key === "Escape") setOpen(false);
     };
     document.addEventListener("keydown", closeOnEscape);
     return () => document.removeEventListener("keydown", closeOnEscape);
-  }, []);
+  }, [inline]);
 
   const cycleLanguage = () => {
     const next = languageOrder[(languageOrder.indexOf(language) + 1) % languageOrder.length];
@@ -109,7 +119,7 @@ export default function TravelChatbot() {
       const response = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: nextMessages.map(({ role, content }) => ({ role, content })), language }),
+        body: JSON.stringify({ messages: nextMessages.map(({ role, content }) => ({ role, content: content.slice(0, 1_200) })), language }),
       });
       const data = await response.json() as { message?: string; error?: string; source?: string };
       if (!response.ok || !data.message) throw new Error(data.error ?? "Chat request failed");
@@ -130,21 +140,20 @@ export default function TravelChatbot() {
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
-    if (event.key === "Enter" && !event.shiftKey) {
+    if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
       event.preventDefault();
       event.currentTarget.form?.requestSubmit();
     }
   };
 
-  return <div className={open ? "travel-chat open" : "travel-chat"}>
-    {open && <section className="chat-panel" role="dialog" aria-modal="false" aria-labelledby="chat-title">
+  const panel = <section className="chat-panel" role={inline ? undefined : "dialog"} aria-labelledby="chat-title" lang={language}>
       <header className="chat-header">
         <div className="chat-guide-mark" aria-hidden="true"><Bot size={22}/></div>
         <div><h2 id="chat-title">{t.title}</h2><p><span/>{t.status}</p></div>
         <div className="chat-header-actions">
-          <button type="button" onClick={cycleLanguage} aria-label={t.language} title={t.language}><Languages size={18}/><b>{language.toUpperCase()}</b></button>
-          <button type="button" onClick={() => setMessages([])} aria-label={t.reset} title={t.reset}><RotateCcw size={18}/></button>
-          <button type="button" onClick={() => setOpen(false)} aria-label={t.close}><X size={20}/></button>
+          <button type="button" onClick={cycleLanguage} disabled={inline && loading} aria-label={t.language} title={t.language}><Languages size={18}/><b>{language.toUpperCase()}</b></button>
+          <button type="button" onClick={() => setMessages([])} disabled={inline && loading} aria-label={t.reset} title={t.reset}><RotateCcw size={18}/></button>
+          {!inline && <button type="button" onClick={() => setOpen(false)} aria-label={t.close}><X size={20}/></button>}
         </div>
       </header>
 
@@ -164,13 +173,19 @@ export default function TravelChatbot() {
       </div>
 
       <div className="chat-composer">
+        {inline && <label htmlFor="chat-question">{t.question}</label>}
         <form onSubmit={submit}>
-          <textarea ref={inputRef} value={input} onChange={(event) => setInput(event.target.value.slice(0, 800))} onKeyDown={handleKeyDown} placeholder={t.placeholder} rows={1} aria-label={t.placeholder}/>
-          <button type="submit" disabled={!input.trim() || loading} aria-label={t.send}><Send size={18}/></button>
+          <textarea id={inline ? "chat-question" : undefined} ref={inputRef} value={input} onChange={(event) => setInput(event.target.value.slice(0, 800))} onKeyDown={handleKeyDown} placeholder={t.placeholder} rows={1} aria-label={inline ? undefined : t.placeholder}/>
+          <button type="submit" disabled={!input.trim() || loading} aria-label={t.send}><Send size={18}/>{inline && <span>{t.send}</span>}</button>
         </form>
-        <p>{t.notice} <a href="mailto:support@warisanpahang.example">{t.contact}<ExternalLink size={12}/></a></p>
+        <p>{t.notice}{!inline && <> <a href="mailto:support@warisanpahang.example">{t.contact}<ExternalLink size={12}/></a></>}</p>
       </div>
-    </section>}
+    </section>;
+
+  if (inline) return panel;
+
+  return <div className={open ? "travel-chat open" : "travel-chat"}>
+    {open && panel}
 
     <button className="chat-launcher" type="button" onClick={() => setOpen((current) => !current)} aria-label={open ? t.close : t.label} aria-expanded={open}>
       {open ? <X size={24}/> : <MessageCircle size={25}/>}<span>{t.label}</span>
