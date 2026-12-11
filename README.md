@@ -27,13 +27,15 @@ For local development, copy `.env.example` to `.env.local`, replace the API URL 
 
 For Vercel, open the project dashboard, then go to **Settings → Environment Variables**. Configure `AI_CHAT_API_URL` and `AI_CHAT_API_KEY`, set `AI_CHAT_MODEL` to the exact model ID your provider accepts (`gpt-6.2-sol` if supported), and redeploy the project. Use the complete chat-completions endpoint rather than only the provider's base URL.
 
-If Vercel logs `AI provider returned 400`, the upstream provider rejected the request, and the chat route returns `502` to the visitor. Check that the endpoint and model ID match your provider's documentation. For `unsupported_parameter` or `unsupported_value`, check whether the selected model accepts `temperature` and `max_tokens`. The route logs only the upstream status and a recognized error category from the response, not its raw body. For `unclassified`, check the provider's request logs for details.
+If the AI provider is not configured or a provider request fails, Ask Warisan shows a labeled reply from the built-in Pahang guide. Provider failures are still logged on the server. If Vercel logs `AI provider returned 400`, check that the endpoint and model ID match your provider's documentation. For `unsupported_parameter` or `unsupported_value`, check whether the selected model accepts `temperature` and `max_tokens`. The route logs only the upstream status and a recognized error category from the response, not its raw body. For `unclassified`, check the provider's request logs for details.
 
 For `unexpected_redirect`, `html_response`, or `invalid_json`, verify that `AI_CHAT_API_URL` points directly to the provider's documented chat-completions API, not its dashboard, login page, or base URL. The route does not follow redirects. Update the **Production** variable and redeploy after correcting the URL.
 
 ## Deploy
 
 Import this folder into Vercel. Environment variables are optional unless broader AI answers are enabled. No external database is required.
+
+Cormorant Garamond and DM Sans are bundled through Fontsource; the production build does not fetch fonts from Google.
 
 ## Data notes
 

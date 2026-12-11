@@ -1,5 +1,10 @@
 @import "tailwindcss";
 
+:root {
+  --font-display: "Cormorant Garamond Variable", Georgia, serif;
+  --font-body: "DM Sans Variable", Arial, sans-serif;
+}
+
 .half-day { margin-top: 3rem; }
 .half-day > h3 { font: 600 clamp(30px, 4vw, 48px)/1.1 var(--font-display); }
 .half-day > p { max-width: 62ch; margin: 0.75rem 0 1.5rem; }
