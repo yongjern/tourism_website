@@ -13,7 +13,7 @@ Open `http://localhost:3000`.
 
 ## AI travel guide
 
-The floating travel guide works immediately with curated site data. To enable broader AI answers in Ask Warisan, configure an OpenAI-compatible Responses or Chat Completions endpoint:
+Open **Ask Warisan** from the homepage navigation or go directly to `/ask-ai`. The page and floating travel guide share the same chat service and work immediately with curated site data. To enable broader AI answers, configure an OpenAI-compatible Responses or Chat Completions endpoint:
 
 ```text
 AI_CHAT_API_URL=https://provider.example/v1/responses
