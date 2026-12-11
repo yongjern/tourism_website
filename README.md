@@ -13,23 +13,25 @@ Open `http://localhost:3000`.
 
 ## AI travel guide
 
-The floating travel guide works immediately with curated site data. To enable broader AI answers in Ask Warisan, configure an OpenAI-compatible chat endpoint that supports `gpt-6.2-sol`:
+The floating travel guide works immediately with curated site data. To enable broader AI answers in Ask Warisan, configure an OpenAI-compatible Responses or Chat Completions endpoint:
 
 ```text
-AI_CHAT_API_URL=https://provider.example/v1/chat/completions
+AI_CHAT_API_URL=https://provider.example/v1/responses
 AI_CHAT_API_KEY=replace-with-a-server-secret
-AI_CHAT_MODEL=gpt-6.2-sol
+AI_CHAT_MODEL=replace-with-a-supported-model-id
 ```
 
 The API key is used only by the server route. Chat history remains in the current browser session and is not persisted by this application.
 
-For local development, copy `.env.example` to `.env.local`, replace the API URL and API key placeholders, and restart the development server. Keep `.env.local` private; it is excluded by `.gitignore`.
+For local development, copy `.env.example` to `.env.local`, replace the placeholders, and restart the development server. Keep `.env.local` private; it is excluded by `.gitignore`.
 
-For Vercel, open the project dashboard, then go to **Settings → Environment Variables**. Configure `AI_CHAT_API_URL` and `AI_CHAT_API_KEY`, set `AI_CHAT_MODEL` to the exact model ID your provider accepts (`gpt-6.2-sol` if supported), and redeploy the project. Use the complete chat-completions endpoint rather than only the provider's base URL.
+For Vercel, set these variables under **Settings → Environment Variables** for **Production**, then redeploy. Use the full endpoint URL, not the provider's base URL. The route uses the Responses API for URLs ending in `/responses`; existing Chat Completions URLs still work.
 
-If the AI provider is not configured or a provider request fails, Ask Warisan shows a labeled reply from the built-in Pahang guide. Provider failures are still logged on the server. If Vercel logs `AI provider returned 400`, check that the endpoint and model ID match your provider's documentation. For `unsupported_parameter` or `unsupported_value`, check whether the selected model accepts `temperature` and `max_tokens`. The route logs only the upstream status and a recognized error category from the response, not its raw body. For `unclassified`, check the provider's request logs for details.
+For [Fusheng Yunsuan](https://fushengyunsuan.cn/docs), set `AI_CHAT_API_URL=https://fushengyunsuan.cn/v1/responses`. Its guide uses `gpt-6.1-sol` for text requests; set `AI_CHAT_MODEL` to an exact ID available to your token group, as listed by the provider's authenticated `GET /v1/models` endpoint.
 
-For `unexpected_redirect`, `html_response`, or `invalid_json`, verify that `AI_CHAT_API_URL` points directly to the provider's documented chat-completions API, not its dashboard, login page, or base URL. The route does not follow redirects. Update the **Production** variable and redeploy after correcting the URL.
+If the provider is not configured or a request fails, Ask Warisan returns HTTP 200 with `source: "site-guide"` and shows a labeled built-in reply. If Vercel logs an upstream 400, verify that the model supports the endpoint. Chat Completions requests include `temperature` and `max_tokens`; use the Responses endpoint if the model requires it. The route logs the upstream HTTP status and an allowlisted error category, not the raw response body. Check the provider's request logs for more detail.
+
+For `unexpected_redirect`, `html_response`, or `invalid_json`, verify that `AI_CHAT_API_URL` points directly to the documented API endpoint, not a dashboard, login page, or base URL. The route does not follow redirects.
 
 ## Deploy
 

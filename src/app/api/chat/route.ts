@@ -28,25 +28,43 @@ function isRateLimited(key: string) {
   return recent.length > REQUEST_LIMIT;
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === "object";
+}
+
 async function getProviderErrorCategory(response: Response) {
   const body: unknown = await response.json().catch((error: unknown) => {
     if (!(error instanceof SyntaxError)) throw error;
     return null;
   });
-  if (!body || typeof body !== "object" || !("error" in body)) return "unclassified";
-  const error = body.error;
-  if (!error || typeof error !== "object") return "unclassified";
-
-  const code = "code" in error ? error.code : undefined;
-  switch (code) {
-    case "model_not_found":
-    case "unsupported_parameter":
-    case "unsupported_value":
-    case "context_length_exceeded":
-      return code;
-    default:
-      return "unclassified";
+  if (!isRecord(body) || !isRecord(body.error)) return "unclassified";
+  for (const value of [body.error.code, body.error.type]) {
+    switch (value) {
+      case "model_not_found":
+      case "model_not_supported":
+      case "unsupported_parameter":
+      case "unsupported_value":
+      case "context_length_exceeded":
+      case "invalid_request_error":
+        return value;
+    }
   }
+  return "unclassified";
+}
+
+function getResponsesText(output: unknown) {
+  if (!Array.isArray(output)) return "";
+
+  const text: string[] = [];
+  for (const item of output) {
+    if (!isRecord(item) || item.type !== "message" || item.role !== "assistant" || !Array.isArray(item.content)) continue;
+    for (const part of item.content) {
+      if (isRecord(part) && part.type === "output_text" && typeof part.text === "string" && part.text.trim()) {
+        text.push(part.text.trim());
+      }
+    }
+  }
+  return text.join("\n\n");
 }
 
 async function requestConfiguredProvider(messages: ChatMessage[], language: ChatLanguage) {
@@ -54,6 +72,18 @@ async function requestConfiguredProvider(messages: ChatMessage[], language: Chat
   const apiKey = process.env.AI_CHAT_API_KEY;
   const model = process.env.AI_CHAT_MODEL;
   if (!endpoint || !apiKey || !model) return null;
+
+  const useResponses = /\/responses\/?$/.test(new URL(endpoint).pathname);
+  const systemPrompt = buildSystemPrompt(language);
+  const history = messages.map(({ role, content }) => ({ role, content }));
+  const payload = useResponses
+    ? { model, instructions: systemPrompt, input: history, store: false }
+    : {
+        model,
+        messages: [{ role: "system", content: systemPrompt }, ...history],
+        temperature: 0.35,
+        max_tokens: 700,
+      };
 
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 20_000);
@@ -65,12 +95,7 @@ async function requestConfiguredProvider(messages: ChatMessage[], language: Chat
         "Content-Type": "application/json",
         Authorization: `Bearer ${apiKey}`,
       },
-      body: JSON.stringify({
-        model,
-        messages: [{ role: "system", content: buildSystemPrompt(language) }, ...messages],
-        temperature: 0.35,
-        max_tokens: 700,
-      }),
+      body: JSON.stringify(payload),
       signal: controller.signal,
       cache: "no-store",
       redirect: "manual",
@@ -94,12 +119,17 @@ async function requestConfiguredProvider(messages: ChatMessage[], language: Chat
       if (!(error instanceof SyntaxError)) throw error;
       throw new Error(`AI provider returned ${response.status} (invalid_json)`);
     }) as {
-      choices?: { message?: { content?: string } }[];
-      output_text?: string;
-    };
-    const content = data.choices?.[0]?.message?.content ?? data.output_text;
-    if (!content?.trim()) throw new Error("AI provider returned an empty response");
-    return content.trim();
+      choices?: { message?: { content?: unknown } }[];
+      output_text?: unknown;
+      output?: unknown;
+    } | null;
+    const completionText = useResponses ? undefined : data?.choices?.[0]?.message?.content;
+    const content = completionText ?? data?.output_text;
+    if (typeof content === "string" && content.trim()) return content.trim();
+
+    const responsesText = useResponses ? getResponsesText(data?.output) : "";
+    if (responsesText) return responsesText;
+    throw new Error("AI provider returned an empty response");
   } finally {
     clearTimeout(timeout);
   }
