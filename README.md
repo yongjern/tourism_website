@@ -13,19 +13,19 @@ Open `http://localhost:3000`.
 
 ## AI travel guide
 
-The floating travel guide works immediately with curated site data. To enable broader AI answers, configure any OpenAI-compatible chat endpoint on the server:
+The floating travel guide works immediately with curated site data. To enable broader AI answers in Ask Warisan, configure an OpenAI-compatible chat endpoint that supports `gpt-6.2-sol`:
 
 ```text
 AI_CHAT_API_URL=https://provider.example/v1/chat/completions
 AI_CHAT_API_KEY=replace-with-a-server-secret
-AI_CHAT_MODEL=replace-with-a-model-id
+AI_CHAT_MODEL=gpt-6.2-sol
 ```
 
 The API key is used only by the server route. Chat history remains in the current browser session and is not persisted by this application.
 
-For local development, copy `.env.example` to `.env.local`, replace the three placeholder values, and restart the development server. Keep `.env.local` private; it is excluded by `.gitignore`.
+For local development, copy `.env.example` to `.env.local`, replace the API URL and API key placeholders, and restart the development server. Keep `.env.local` private; it is excluded by `.gitignore`.
 
-For Vercel, open the project dashboard, then go to **Settings → Environment Variables**. Add `AI_CHAT_API_URL`, `AI_CHAT_API_KEY`, and `AI_CHAT_MODEL` for the required environments, save them, and redeploy the project. Use the complete chat-completions endpoint rather than only the provider's base URL.
+For Vercel, open the project dashboard, then go to **Settings → Environment Variables**. Configure `AI_CHAT_API_URL` and `AI_CHAT_API_KEY`, set `AI_CHAT_MODEL` to `gpt-6.2-sol` in the required environments, and redeploy the project. Use the complete chat-completions endpoint rather than only the provider's base URL.
 
 ## Deploy
 
