@@ -29,6 +29,8 @@ For Vercel, open the project dashboard, then go to **Settings → Environment Va
 
 If Vercel logs `AI provider returned 400`, the upstream provider rejected the request, and the chat route returns `502` to the visitor. Check that the endpoint and model ID match your provider's documentation. For `unsupported_parameter` or `unsupported_value`, check whether the selected model accepts `temperature` and `max_tokens`. The route logs only the upstream status and a recognized error category from the response, not its raw body. For `unclassified`, check the provider's request logs for details.
 
+For `unexpected_redirect`, `html_response`, or `invalid_json`, verify that `AI_CHAT_API_URL` points directly to the provider's documented chat-completions API, not its dashboard, login page, or base URL. The route does not follow redirects. Update the **Production** variable and redeploy after correcting the URL.
+
 ## Deploy
 
 Import this folder into Vercel. Environment variables are optional unless broader AI answers are enabled. No external database is required.
