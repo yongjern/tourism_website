@@ -131,12 +131,15 @@ export async function POST(request: NextRequest) {
 
   try {
     const providerReply = await requestConfiguredProvider(messages, input.language);
-    return NextResponse.json({
-      message: providerReply ?? createLocalReply(lastMessage.content, input.language),
-      source: providerReply ? "ai" : "site-guide",
-    });
+    if (providerReply !== null) {
+      return NextResponse.json({ message: providerReply, source: "ai" });
+    }
   } catch (error) {
-    console.error("Chat provider request failed", error);
-    return NextResponse.json({ error: "The travel guide is temporarily unavailable. Please try again." }, { status: 502 });
+    console.error("Chat provider request failed; using the built-in guide", error);
   }
+
+  return NextResponse.json({
+    message: createLocalReply(lastMessage.content, input.language),
+    source: "site-guide",
+  });
 }

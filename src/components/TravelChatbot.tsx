@@ -5,6 +5,8 @@ import { Bot, ExternalLink, Languages, MessageCircle, RotateCcw, Send, X } from 
 import ReactMarkdown from "react-markdown";
 import type { ChatLanguage, ChatMessage } from "@/lib/chatbot";
 
+type DisplayMessage = ChatMessage & { source?: "site-guide" };
+
 const ui = {
   en: {
     label: "Ask Warisan",
@@ -19,6 +21,7 @@ const ui = {
     notice: "AI answers may be inaccurate. Confirm hours, prices and access before travel.",
     contact: "Contact human support",
     typing: "Generating response…",
+    siteGuide: "From the built-in Pahang guide",
     error: "I could not answer just now. Please try again.",
     prompts: ["Recommend heritage places", "Plan a 2-day trip", "How do I get around?"],
   },
@@ -35,6 +38,7 @@ const ui = {
     notice: "Jawapan AI mungkin kurang tepat. Sahkan waktu, harga dan akses sebelum perjalanan.",
     contact: "Hubungi bantuan manusia",
     typing: "Sedang menjana jawapan…",
+    siteGuide: "Daripada panduan Pahang di laman ini",
     error: "Saya tidak dapat menjawab sekarang. Sila cuba lagi.",
     prompts: ["Cadangkan tempat warisan", "Rancang perjalanan 2 hari", "Bagaimana cara bergerak?"],
   },
@@ -51,6 +55,7 @@ const ui = {
     notice: "AI 回答可能不准确。出发前请确认开放时间、价格和参观限制。",
     contact: "联系人工客服",
     typing: "正在生成回答…",
+    siteGuide: "来自本站的彭亨旅行指南",
     error: "暂时无法回答，请稍后再试。",
     prompts: ["推荐文化遗产景点", "规划两天行程", "当地交通方式"],
   },
@@ -61,7 +66,7 @@ const languageOrder: ChatLanguage[] = ["en", "ms", "zh"];
 export default function TravelChatbot() {
   const [open, setOpen] = useState(false);
   const [language, setLanguage] = useState<ChatLanguage>("en");
-  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [messages, setMessages] = useState<DisplayMessage[]>([]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);
@@ -104,11 +109,12 @@ export default function TravelChatbot() {
       const response = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: nextMessages, language }),
+        body: JSON.stringify({ messages: nextMessages.map(({ role, content }) => ({ role, content })), language }),
       });
-      const data = await response.json() as { message?: string; error?: string };
+      const data = await response.json() as { message?: string; error?: string; source?: string };
       if (!response.ok || !data.message) throw new Error(data.error ?? "Chat request failed");
-      const assistantMessage: ChatMessage = { role: "assistant", content: data.message };
+      const assistantMessage: DisplayMessage = { role: "assistant", content: data.message };
+      if (data.source === "site-guide") assistantMessage.source = data.source;
       setMessages((current) => [...current, assistantMessage]);
     } catch (error) {
       console.error("Travel chat failed", error);
@@ -148,7 +154,10 @@ export default function TravelChatbot() {
         {messages.map((message, index) => <div className={`chat-message ${message.role}`} key={`${message.role}-${index}`}>
           {message.role === "assistant" && <div className="chat-avatar"><Bot size={16}/></div>}
           {message.role === "assistant"
-            ? <div className="chat-bubble chat-markdown"><ReactMarkdown>{message.content}</ReactMarkdown></div>
+            ? <div className="chat-bubble chat-markdown">
+                {message.source === "site-guide" && <small className="mb-1 block font-semibold">{t.siteGuide}</small>}
+                <ReactMarkdown>{message.content}</ReactMarkdown>
+              </div>
             : <p className="chat-bubble">{message.content}</p>}
         </div>)}
         {loading && <div className="chat-message assistant chat-loading" role="status"><div className="chat-avatar"><Bot size={16}/></div><div className="chat-bubble"><span className="chat-dots" aria-hidden="true"><i/><i/><i/></span><span>{t.typing}</span></div></div>}
