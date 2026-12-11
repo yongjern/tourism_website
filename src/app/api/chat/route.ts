@@ -28,6 +28,27 @@ function isRateLimited(key: string) {
   return recent.length > REQUEST_LIMIT;
 }
 
+async function getProviderErrorCategory(response: Response) {
+  const body: unknown = await response.json().catch((error: unknown) => {
+    if (!(error instanceof SyntaxError)) throw error;
+    return null;
+  });
+  if (!body || typeof body !== "object" || !("error" in body)) return "unclassified";
+  const error = body.error;
+  if (!error || typeof error !== "object") return "unclassified";
+
+  const code = "code" in error ? error.code : undefined;
+  switch (code) {
+    case "model_not_found":
+    case "unsupported_parameter":
+    case "unsupported_value":
+    case "context_length_exceeded":
+      return code;
+    default:
+      return "unclassified";
+  }
+}
+
 async function requestConfiguredProvider(messages: ChatMessage[], language: ChatLanguage) {
   const endpoint = process.env.AI_CHAT_API_URL;
   const apiKey = process.env.AI_CHAT_API_KEY;
@@ -55,7 +76,8 @@ async function requestConfiguredProvider(messages: ChatMessage[], language: Chat
     });
 
     if (!response.ok) {
-      throw new Error(`AI provider returned ${response.status}`);
+      const category = await getProviderErrorCategory(response);
+      throw new Error(`AI provider returned ${response.status} (${category})`);
     }
 
     const data = await response.json() as {
