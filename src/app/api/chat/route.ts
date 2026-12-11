@@ -73,14 +73,27 @@ async function requestConfiguredProvider(messages: ChatMessage[], language: Chat
       }),
       signal: controller.signal,
       cache: "no-store",
+      redirect: "manual",
     });
+
+    if ([301, 302, 303, 307, 308].includes(response.status)) {
+      throw new Error(`AI provider returned ${response.status} (unexpected_redirect)`);
+    }
+
+    const mediaType = response.headers.get("content-type")?.split(";", 1)[0].trim().toLowerCase();
+    if (mediaType === "text/html" || mediaType === "application/xhtml+xml") {
+      throw new Error(`AI provider returned ${response.status} (html_response)`);
+    }
 
     if (!response.ok) {
       const category = await getProviderErrorCategory(response);
       throw new Error(`AI provider returned ${response.status} (${category})`);
     }
 
-    const data = await response.json() as {
+    const data = await response.json().catch((error: unknown) => {
+      if (!(error instanceof SyntaxError)) throw error;
+      throw new Error(`AI provider returned ${response.status} (invalid_json)`);
+    }) as {
       choices?: { message?: { content?: string } }[];
       output_text?: string;
     };
