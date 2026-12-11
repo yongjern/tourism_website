@@ -127,6 +127,7 @@
 }
 
 .chat :global(.chat-composer > p) {
+  color: var(--ink);
   font-size: 13px;
 }
 
