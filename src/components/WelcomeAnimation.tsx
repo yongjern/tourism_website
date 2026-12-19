@@ -4,31 +4,17 @@ import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import styles from "./WelcomeAnimation.module.css";
 
-const storageKey = "warisan-pahang:welcome-seen";
-
 export default function WelcomeAnimation() {
   const [visible, setVisible] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const exitTimer = useRef<number | null>(null);
 
   const finishWelcome = useCallback(() => {
-    try {
-      window.localStorage.setItem(storageKey, "true");
-    } catch {
-      // Keep the intro usable when browser storage is unavailable.
-    }
-
     setLeaving(true);
     exitTimer.current = window.setTimeout(() => setVisible(false), 650);
   }, []);
 
   useEffect(() => {
-    try {
-      if (window.localStorage.getItem(storageKey) === "true") return;
-    } catch {
-      // Show the intro for this visit when browser storage is unavailable.
-    }
-
     setVisible(true);
     const duration = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 1600 : 5000;
     const welcomeTimer = window.setTimeout(finishWelcome, duration);
