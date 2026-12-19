@@ -8,6 +8,7 @@ import { categories, destinations, type Destination } from "@/data/destinations"
 import { diningGroupLabels, nearbyRecommendations } from "@/data/nearbyRecommendations";
 import { getVisitorPlanning, visitorLastChecked } from "@/data/visitorPlanning";
 import HalfDayItineraries from "./HalfDayItineraries";
+import WelcomeAnimation from "./WelcomeAnimation";
 
 function VisitorInformation({ place, lang }: { place: Destination; lang: "en" | "ms" }) {
   const visit = getVisitorPlanning(place.id);
@@ -101,6 +102,7 @@ export default function HeritageExplorer() {
   }, [selected]);
 
   return <main>
+    <WelcomeAnimation />
     <header className="topbar">
       <a className="brand" href="#top" aria-label="Warisan Pahang home"><img src="/logo-mark.svg" alt=""/><span><b>WARISAN</b><small>PAHANG</small></span></a>
       <nav className={menu ? "nav open" : "nav"}>{t.nav.map((item, i) => <a key={item} href={i === 0 ? "#discover" : i === 1 ? "/journeys/bus" : i === 3 ? "#plan" : "#stories"} onClick={() => setMenu(false)}>{item}</a>)}<Link href="/ask-ai" onClick={() => setMenu(false)}>{lang === "en" ? "Ask Warisan" : "Tanya Warisan"}</Link></nav>
